@@ -7,7 +7,6 @@
   const SCHEMA = 3;
   const $app = document.getElementById('app');
   const $top = document.getElementById('top');
-  const $tabs = document.getElementById('tabs');
   const $sheet = document.getElementById('sheet');
   const $timer = document.getElementById('timer');
   const $toast = document.getElementById('toast');
@@ -89,7 +88,8 @@
   }
   function bodyMap(load, caption) {
     const vals = Object.values(load), max = Math.max(1, ...vals);
-    const f = (k) => (load[k] ? `class="m on" style="--o:${(0.28 + 0.72 * load[k] / max).toFixed(2)}"` : 'class="m"');
+    const topKey = Object.keys(load).sort((a, b) => load[b] - load[a])[0];
+    const f = (k) => (!load[k] ? 'class="m"' : k === topKey ? 'class="m hi"' : `class="m on" style="--o:${(0.25 + 0.6 * load[k] / max).toFixed(2)}"`);
     const pair = (fn) => fn(-1) + fn(1);
     const fig = (c, back) => {
       let g = `<circle class="b" cx="${c}" cy="14" r="10"/><rect class="b" x="${c - 4}" y="22" width="8" height="9" rx="3"/>`;
@@ -115,7 +115,14 @@
     };
     const top = Object.entries(load).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => AREA[k]);
     return `<div class="bodymap"><svg viewBox="0 0 220 200" role="img" aria-label="Areas worked: ${esc(top.join(', ') || 'none')}">${fig(55, false)}${fig(165, true)}<text x="55" y="198">Front</text><text x="165" y="198">Back</text></svg>
-      ${top.length ? `<div class="areas">${top.map((t) => `<span class="pill">${esc(t)}</span>`).join('')}</div>` : ''}${caption ? `<p class="muted small center">${esc(caption)}</p>` : ''}</div>`;
+      ${top.length ? `<div class="areas">${top.map((t, i) => `<span class="pill ${i === 0 ? 'hi' : ''}">${esc(t)}</span>`).join('')}</div>` : ''}${caption ? `<p class="muted small center">${esc(caption)}</p>` : ''}</div>`;
+  }
+
+  // Body map for a week: what was logged, or what the plan will work if nothing is logged yet.
+  function weekMap(wk) {
+    const logged = sessionsInWeek(wk);
+    if (logged.length) return bodyMap(loadOf(logged.flatMap((s) => s.blocks)), `Worked this week (${logged.length} workout${logged.length > 1 ? 's' : ''}). Darker = more sets.`);
+    return bodyMap(loadOf(phaseFor(wk).sessions.flatMap((s) => s.blocks)), 'What this week’s plan works. Fills in as you log workouts.');
   }
 
   // ---------- reviews ----------
@@ -134,7 +141,9 @@
   }
 
   // ---------- state ----------
-  let tab = 'today';
+  const AREAS = [['today', 'Today'], ['progress', 'Progress'], ['library', 'Exercises'], ['history', 'History'], ['share', 'Share']];
+  const AREA_TITLE = { progress: 'How it’s going', library: 'How to do each move', history: 'Everything you’ve logged', share: 'Share & settings' };
+  let area = 'today';
   let sel = today();
   let monthOpen = false;
   let inSession = !!draft;
@@ -209,13 +218,10 @@
     }
     const w = rawWeek(sel);
     const ph = settings.startDate && w >= 1 && w <= P.weeks ? phaseFor(w) : null;
-    const titles = { progress: 'Progress', library: 'Exercises', history: 'History', share: 'Share' };
-    let h = `<div class="bar-row">
-      <div class="bar-title big"><b>${tab === 'today' ? esc(fmt(sel, { month: 'long' })) : titles[tab]}</b>
-      <small>${ph ? `Week ${w} of ${P.weeks} · ${esc(splitName(ph.name)[1] || ph.name)}` : esc(P.title)}</small></div>
-      ${tab === 'today' && settings.startDate && !settings.editing ? `<button class="chip" data-act="month">${monthOpen ? 'Week' : 'Month'}</button>` : ''}</div>`;
-    if (tab === 'today' && settings.startDate && !settings.editing) h += monthOpen ? monthGrid() : weekStrip();
-    $top.innerHTML = h;
+    const ready = settings.startDate && !settings.editing;
+    $top.innerHTML = `<div class="bar-row nav-row">
+      <a class="brand" href="#today"><b>${esc(P.name)}</b><small>${ph ? `Week ${w} of ${P.weeks} · ${esc(splitName(ph.name)[1] || ph.name)}` : esc(P.title)}</small></a>
+      ${ready ? `<nav class="links" aria-label="Sections">${AREAS.map(([id, l]) => `<a href="#${id}" data-area="${id}" class="${id === area ? 'on' : ''}">${l}</a>`).join('')}</nav>` : ''}</div>`;
   }
 
   function dayCell(d, small) {
@@ -245,11 +251,37 @@
   }
 
   // ---------- views ----------
+  function todayHead() {
+    return `<div class="area-head"><div><span class="eyebrow">Today</span><h2>${esc(fmt(sel, { month: 'long', year: 'numeric' }))}</h2></div>
+      <button class="chip" data-act="month">${monthOpen ? 'Week' : 'Month'}</button></div>
+      <div class="glass calcard">${monthOpen ? monthGrid() : weekStrip()}</div>`;
+  }
   function render() {
     document.body.classList.toggle('in-session', inSession);
-    $tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     renderTop();
-    $app.innerHTML = inSession ? viewSession() : { today: viewToday, progress: viewProgress, library: viewLibrary, history: viewHistory, share: viewShare }[tab]();
+    if (inSession) { $app.innerHTML = viewSession(); return; }
+    if (!settings.startDate || settings.editing) { $app.innerHTML = viewSetup(); return; }
+    const views = { today: viewToday, progress: viewProgress, library: viewLibrary, history: viewHistory, share: viewShare };
+    $app.innerHTML = AREAS.map(([id, l]) => `<section class="area" id="${id}">${id === 'today' ? todayHead() : `<div class="area-head"><div><span class="eyebrow">${l}</span><h2>${esc(AREA_TITLE[id])}</h2></div></div>`}${views[id]()}</section>`).join('');
+    watchAreas();
+  }
+
+  // Highlight the section link for the area in view.
+  let areaObs = null;
+  function setArea(id) {
+    if (id === area && $top.querySelector('.links .on')) return;
+    area = id;
+    $top.querySelectorAll('.links a').forEach((a) => a.classList.toggle('on', a.dataset.area === id));
+    const on = $top.querySelector('.links a.on'), links = $top.querySelector('.links');
+    if (on && links && links.scrollWidth > links.clientWidth) links.scrollTo({ left: on.offsetLeft - 16, behavior: 'smooth' });
+  }
+  function watchAreas() {
+    if (areaObs) areaObs.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    areaObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setArea(e.target.id); });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('.area').forEach((el) => areaObs.observe(el));
   }
 
   function viewSetup() {
@@ -314,6 +346,7 @@
     const inWeek = sessionsInWeek(wk);
     h += `<section class="glass pad"><div class="row"><h3>Week ${wk}</h3><span class="pill">${inWeek.length} of ${P.sessionsPerWeek.target} workouts</span></div>
       <p class="muted small">${esc(ph.focus)}</p>
+      ${weekMap(wk)}
       <div class="choices">${ph.sessions.map((s) => {
         const did = inWeek.some((x) => x.session === s.id), [n1, n2] = splitName(s.name);
         return `<button class="choice ${did ? 'did' : ''}" data-act="previewSession" data-s="${s.id}">
@@ -473,7 +506,7 @@
     h += `</ul></section>`;
     const cw = clampWeek(rawWeek(today())), wkSessions = sessionsInWeek(cw);
     h += `<section class="glass pad"><div class="row"><h3>This week’s body map</h3><span class="pill">${wkSessions.length} workout${wkSessions.length === 1 ? '' : 's'}</span></div>
-      ${wkSessions.length ? bodyMap(loadOf(wkSessions.flatMap((s) => s.blocks)), 'Darker = more sets. Climbing adds a lot of back, arms and forearms on top.') : '<p class="muted small">Log a workout to see which areas you’ve trained this week.</p>'}</section>`;
+      ${weekMap(cw)}<p class="muted small center">Climbing adds a lot of back, arms and forearms on top of this.</p></section>`;
     const fb = exerciseFeedback();
     if (Object.keys(fb).length) {
       h += `<section class="glass pad"><h3>What’s working</h3><p class="muted small">From your “how did it feel” answers, last 3 times.</p><ul class="detail fb">${Object.entries(fb).map(([id, o]) => {
@@ -623,7 +656,6 @@
   }
 
   const actions = {
-    tab: (el) => { tab = el.dataset.tab; inSession = false; render(); window.scrollTo(0, 0); },
     pick: (el) => { sel = el.dataset.d; render(); },
     shift: (el) => { sel = addDays(sel, +el.dataset.n); render(); },
     shiftM: (el) => { const d = parse(sel); d.setDate(1); d.setMonth(d.getMonth() + +el.dataset.n); sel = iso(d); render(); },
@@ -639,7 +671,7 @@
       if (!settings.gymDays.length) toast('No gym days picked. You can still start a workout from the week card.');
       render(); window.scrollTo(0, 0);
     },
-    editSetup: () => { settings.editing = true; tab = 'today'; render(); window.scrollTo(0, 0); },
+    editSetup: () => { settings.editing = true; render(); window.scrollTo(0, 0); },
     start: (el) => startSession(el.dataset.s, sel),
     resume: enterSession,
     previewSession: (el) => {
@@ -648,7 +680,7 @@
         <button class="btn primary block lg" data-sheet="0">Start · ${esc(sel === today() ? 'today' : fmt(sel))}</button>
         <button class="btn ghost block" data-act="closeSheet">Close</button>`, [() => startSession(s.id, sel)]);
     },
-    leaveSession: () => { inSession = false; tab = 'today'; render(); },
+    leaveSession: () => { inSession = false; render(); window.scrollTo(0, 0); },
     warm: () => { draft.warmup = !draft.warmup; persist(); render(); },
     tick: (el) => {
       const i = +el.dataset.b, j = +el.dataset.s, b = draft.blocks[i], s = b.sets[j];
@@ -684,7 +716,7 @@
         const rec = Object.assign({}, draft, { minutes: Math.round((Date.now() - draft.startedAt) / 60000), rpe: draft.rpe || '6', week: settings.startDate ? clampWeek(rawWeek(draft.date)) : draft.week });
         if (rec.minutes > 240) rec.minutes = null;
         sessions.push(rec); sessions.sort((a, b) => (a.date < b.date ? -1 : 1)); save('sessions', sessions);
-        draft = null; save('draft', null); stopTimer(); inSession = false; sel = rec.date; tab = 'today';
+        draft = null; save('draft', null); stopTimer(); inSession = false; sel = rec.date;
         render(); window.scrollTo(0, 0); toast('Workout saved. Nice work! 💪');
       };
       if (untouched) confirmSheet(`${untouched} exercise${untouched > 1 ? 's' : ''} not ticked`, 'They’ll be saved as not done. Use Skip if you want to say why.', 'Save anyway', doSave);
@@ -714,7 +746,6 @@
     const fn = actions[el.dataset.act];
     if (fn) { e.preventDefault(); fn(el); }
   });
-  $tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) actions.tab(b); });
 
   document.addEventListener('input', (e) => {
     const el = e.target;
