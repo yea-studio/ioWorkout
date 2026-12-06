@@ -4,7 +4,7 @@
   const REG = window.PROGRAMMES || {};
   const EX = window.EXERCISES || {};
   const IMG = window.EXERCISE_IMG_BASE || '';
-  const SCHEMA = 2;
+  const SCHEMA = 3;
   const $app = document.getElementById('app');
   const $top = document.getElementById('top');
   const $tabs = document.getElementById('tabs');
@@ -72,6 +72,65 @@
     if (!e.img) return `<div class="ph ${cls || ''}"><span>${esc(e.name[0])}</span></div>`;
     const fr = e.frames || [0, 1];
     return `<div class="demo ${cls || ''} ${fr.length > 1 ? 'anim' : ''}">${fr.map((f) => `<img loading="lazy" alt="" src="${IMG}${encodeURIComponent(e.img)}/${f}.jpg">`).join('')}</div>`;
+  }
+
+  // ---------- body map ----------
+  const MUSCLES = window.MUSCLES || {};
+  const AREA = { shoulders: 'Shoulders', chest: 'Chest', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs', obliques: 'Obliques', quads: 'Quads', lats: 'Lats', upperback: 'Upper back', lowerback: 'Lower back', glutes: 'Glutes', hamstrings: 'Hamstrings', calves: 'Calves' };
+  // blocks from the plan (sets = number) or from a log (sets = array; only ticked sets count)
+  function loadOf(blocks) {
+    const m = {};
+    blocks.forEach((b) => {
+      const n = Array.isArray(b.sets) ? (b.skipped ? 0 : b.sets.filter((x) => x.done).length) : b.sets;
+      if (!n) return;
+      Object.entries(MUSCLES[b.ex] || {}).forEach(([k, w]) => { m[k] = (m[k] || 0) + w * n; });
+    });
+    return m;
+  }
+  function bodyMap(load, caption) {
+    const vals = Object.values(load), max = Math.max(1, ...vals);
+    const f = (k) => (load[k] ? `class="m on" style="--o:${(0.28 + 0.72 * load[k] / max).toFixed(2)}"` : 'class="m"');
+    const pair = (fn) => fn(-1) + fn(1);
+    const fig = (c, back) => {
+      let g = `<circle class="b" cx="${c}" cy="14" r="10"/><rect class="b" x="${c - 4}" y="22" width="8" height="9" rx="3"/>`;
+      g += pair((d) => `<circle class="b" cx="${c + d * 34}" cy="100" r="4.5"/><ellipse class="b" cx="${c + d * 10}" cy="184" rx="6.5" ry="4"/>`);
+      g += pair((d) => `<ellipse ${f('shoulders')} cx="${c + d * 25}" cy="38" rx="8" ry="8"/>`);
+      g += pair((d) => `<ellipse ${f(back ? 'triceps' : 'biceps')} cx="${c + d * 28}" cy="58" rx="5.5" ry="12"/>`);
+      g += pair((d) => `<ellipse ${f('forearms')} cx="${c + d * 32}" cy="82" rx="4.8" ry="12"/>`);
+      if (!back) {
+        g += pair((d) => `<rect ${f('chest')} x="${d < 0 ? c - 17 : c + 1}" y="32" width="16" height="19" rx="6"/>`);
+        g += `<rect ${f('abs')} x="${c - 8.5}" y="54" width="17" height="32" rx="5"/>`;
+        g += pair((d) => `<rect ${f('obliques')} x="${d < 0 ? c - 16 : c + 10}" y="56" width="6" height="27" rx="3"/>`);
+        g += pair((d) => `<rect ${f('quads')} x="${d < 0 ? c - 17 : c + 3}" y="91" width="14" height="47" rx="7"/>`);
+        g += pair((d) => `<ellipse ${f('calves')} cx="${c + d * 10}" cy="161" rx="5" ry="16"/>`);
+      } else {
+        g += `<path ${f('upperback')} d="M${c - 15} 30L${c + 15} 30L${c + 9} 56L${c - 9} 56Z"/>`;
+        g += pair((d) => `<path ${f('lats')} d="M${c + d * 17} 45L${c + d * 10.5} 58L${c + d * 9.5} 80L${c + d * 18} 68Z"/>`);
+        g += `<rect ${f('lowerback')} x="${c - 8}" y="60" width="16" height="24" rx="4"/>`;
+        g += pair((d) => `<ellipse ${f('glutes')} cx="${c + d * 8.5}" cy="97" rx="9" ry="10"/>`);
+        g += pair((d) => `<rect ${f('hamstrings')} x="${d < 0 ? c - 17 : c + 3}" y="109" width="14" height="31" rx="7"/>`);
+        g += pair((d) => `<ellipse ${f('calves')} cx="${c + d * 10}" cy="161" rx="6" ry="16"/>`);
+      }
+      return g;
+    };
+    const top = Object.entries(load).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => AREA[k]);
+    return `<div class="bodymap"><svg viewBox="0 0 220 200" role="img" aria-label="Areas worked: ${esc(top.join(', ') || 'none')}">${fig(55, false)}${fig(165, true)}<text x="55" y="198">Front</text><text x="165" y="198">Back</text></svg>
+      ${top.length ? `<div class="areas">${top.map((t) => `<span class="pill">${esc(t)}</span>`).join('')}</div>` : ''}${caption ? `<p class="muted small center">${esc(caption)}</p>` : ''}</div>`;
+  }
+
+  // ---------- reviews ----------
+  const FEEL = [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']];
+  const feelLabel = (v) => (FEEL.find((f) => f[0] === v) || [, ''])[1];
+  const feelDot = (v) => (v ? `<i class="fd ${v}" title="${esc(feelLabel(v))}"></i>` : '');
+  function exerciseFeedback() {
+    const out = {};
+    sessions.forEach((s) => s.blocks.forEach((b) => {
+      if (!b.feel) return;
+      const o = out[b.ex] = out[b.ex] || { easy: 0, right: 0, hard: 0, recent: [] };
+      o[b.feel]++; o.recent.push(b.feel);
+    }));
+    Object.values(out).forEach((o) => { o.recent = o.recent.slice(-3); });
+    return out;
   }
 
   // ---------- state ----------
@@ -230,7 +289,7 @@
     done.forEach((s) => {
       const nDone = s.blocks.filter((b) => !b.skipped && b.sets.some((x) => x.done)).length;
       h += `<section class="glass pad done-card"><small class="eyebrow">✓ ${esc(dayLabel)} · done</small><h3>${esc(s.sessionName)}</h3>
-        <p class="muted small">${nDone}/${s.blocks.length} exercises${s.minutes ? ` · ${s.minutes} min` : ''}${s.rpe ? ` · effort ${s.rpe}/10` : ''}</p></section>`;
+        <p class="muted small">${nDone}/${s.blocks.length} exercises${s.minutes ? ` · ${s.minutes} min` : ''}${s.rpe ? ` · effort ${s.rpe}/10` : ''}${s.review ? ` · ${esc(feelLabel(s.review).toLowerCase())}` : ''}</p></section>`;
     });
     cl.forEach((c) => { h += `<section class="glass pad climb-card"><small class="eyebrow">🧗 ${esc(dayLabel)} · climbed</small><p>${esc(c.feel || 'Climbing')}${c.note ? ' · ' + esc(c.note) : ''}</p></section>`; });
 
@@ -241,6 +300,7 @@
         <div class="pad"><small class="eyebrow">${esc(dayLabel)} · about ${ses.minutes} min</small>
         <h2>${esc(n1)}<span>${esc(n2)}</span></h2>
         <p class="muted small">${P.warmup.duration} min warm-up + ${ses.blocks.length} exercises</p></div>
+        <div class="pad mapwrap">${bodyMap(loadOf(ses.blocks))}</div>
         ${sessionPreview(ses)}
         <div class="pad"><button class="btn primary block lg" data-act="start" data-s="${ses.id}">${draft && draft.session === ses.id && draft.date === d ? 'Resume workout' : 'Start workout'}</button></div></section>`;
     } else if (!done.length && !cl.length) {
@@ -301,7 +361,7 @@
         <p class="tgt">${esc(b.target)}<span> · rest ${restTxt(b.rest)}</span></p></div>
         <span class="play" aria-label="How to">▶</span></div>
       ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
-      ${last ? `<p class="muted small last">Last time: ${esc(setsTxt(last))}</p>` : ''}
+      ${last ? `<p class="muted small last">Last time: ${esc(setsTxt(last))}${last.feel ? ` · ${esc(feelLabel(last.feel).toLowerCase())}` : ''}</p>` : ''}
       ${b.skipped ? `<div class="skipmsg"><span>Skipped · ${esc(b.reason)}</span><button class="chip" data-act="unskip" data-i="${i}">Undo</button></div>` : `
       <div class="sets">
         <div class="set head"><span>Set</span><span>${unit}</span><span>${e.weighted ? 'kg' : ''}</span><span></span></div>
@@ -316,7 +376,8 @@
         <button class="chip" data-act="how" data-ex="${b.ex}">▶ How to</button>
         <button class="chip" data-act="addset" data-i="${i}">+ Set</button>
         <button class="chip warn" data-act="skip" data-i="${i}">Skip</button>
-      </div>`}
+      </div>
+      <div class="feel"><span>How did it feel?</span><div class="seg sm">${FEEL.map(([v, l]) => `<button class="${b.feel === v ? 'on ' + v : ''}" data-act="feel" data-b="${i}" data-v="${v}">${l}</button>`).join('')}</div></div>`}
       <input class="comment" placeholder="Add a note…" data-b="${i}" data-k="comment" value="${esc(b.comment)}">
     </section>`;
   }
@@ -329,6 +390,8 @@
       <ul class="mini">${P.warmup.items.map((w) => `<li data-act="how" data-ex="${w.ex}">${imgs(w.ex, 'xs')}<span>${esc(ex(w.ex).name)}</span><small>${esc(w.reps)}</small></li>`).join('')}</ul></section>`;
     h += d.blocks.map(blockHtml).join('');
     h += `<section class="glass pad finish" id="finish"><h3>Finish</h3>
+      <div class="field"><span>Overall, the workout was…</span><div class="seg">${FEEL.map(([v, l]) => `<button class="${d.review === v ? 'on ' + v : ''}" data-act="review" data-v="${v}">${l}</button>`).join('')}</div></div>
+      ${bodyMap(loadOf(d.blocks), 'What you’ve worked so far')}
       <div class="field"><span>How hard was it overall? <b id="rpev">${d.rpe || 6}</b>/10</span>
         <input type="range" min="1" max="10" step="1" data-f="rpe" value="${d.rpe || 6}">
         <div class="scale"><small>Easy</small><small>Solid work</small><small>All out</small></div></div>
@@ -346,6 +409,8 @@
     const c = document.getElementById('setCount'), p = document.getElementById('progBar');
     if (c) c.textContent = `${done}/${total} sets`;
     if (p) p.style.width = `${total ? (done / total) * 100 : 0}%`;
+    const fm = document.querySelector('#finish .bodymap');
+    if (fm) fm.outerHTML = bodyMap(loadOf(draft.blocks), 'What you’ve worked so far');
   }
   function rerenderBlock(i) {
     const el = document.getElementById('blk' + i);
@@ -406,6 +471,17 @@
         <small class="muted">${cur == null ? (g.adherence ? 'Counts after your first full week' : 'Not tested yet') : `${u(cur)} of ${u(g.target)}`}</small></li>`;
     });
     h += `</ul></section>`;
+    const cw = clampWeek(rawWeek(today())), wkSessions = sessionsInWeek(cw);
+    h += `<section class="glass pad"><div class="row"><h3>This week’s body map</h3><span class="pill">${wkSessions.length} workout${wkSessions.length === 1 ? '' : 's'}</span></div>
+      ${wkSessions.length ? bodyMap(loadOf(wkSessions.flatMap((s) => s.blocks)), 'Darker = more sets. Climbing adds a lot of back, arms and forearms on top.') : '<p class="muted small">Log a workout to see which areas you’ve trained this week.</p>'}</section>`;
+    const fb = exerciseFeedback();
+    if (Object.keys(fb).length) {
+      h += `<section class="glass pad"><h3>What’s working</h3><p class="muted small">From your “how did it feel” answers, last 3 times.</p><ul class="detail fb">${Object.entries(fb).map(([id, o]) => {
+        const r = o.recent, l2 = r.slice(-2);
+        const hint = l2.length === 2 && l2.every((x) => x === 'easy') ? 'Ready to go up' : l2.length === 2 && l2.every((x) => x === 'hard') ? 'Hold here or ease off' : '';
+        return `<li><span>${esc(ex(id).name)}</span><small>${r.map(feelDot).join('')}${hint ? ` <b>${hint}</b>` : ''}</small></li>`;
+      }).join('')}</ul></section>`;
+    }
     h += `<section class="glass pad"><div class="row"><h3>Check-ins</h3><button class="btn primary sm" data-act="testSheet">Record</button></div>
       <ul class="timeline">${P.checkins.map((c) => `<li class="${tests.some((t) => t.week === c.week) ? 'ok' : ''}"><b>Week ${c.week} · ${esc(c.title)}</b><small class="muted">${esc(c.note)}</small></li>`).join('')}</ul></section>`;
     if (tests.length) {
@@ -458,8 +534,8 @@
         const s = it.s, nd = s.blocks.filter((b) => !b.skipped && b.sets.some((x) => x.done)).length, sk = s.blocks.filter((b) => b.skipped).length;
         h += `<section class="glass pad hist"><div class="row"><div><small class="eyebrow">${esc(fmt(s.date))} · week ${s.week}</small><h3>${esc(s.sessionName)}</h3></div>
           <button class="icon-btn sm" data-act="delSession" data-id="${s.id}" aria-label="Delete">✕</button></div>
-          <p class="muted small">${nd}/${s.blocks.length} exercises${sk ? ` · ${sk} skipped` : ''}${s.rpe ? ` · effort ${s.rpe}/10` : ''}${s.minutes ? ` · ${s.minutes} min` : ''}</p>
-          <details><summary>Details</summary><ul class="detail">${s.blocks.map((b) => `<li><span>${esc(ex(b.ex).name)}</span><small>${b.skipped ? `skipped · ${esc(b.reason)}` : esc(setsTxt(b) || 'not done')}</small></li>`).join('')}</ul>
+          <p class="muted small">${s.review ? `<span class="pill ${s.review}">${esc(feelLabel(s.review))}</span> ` : ''}${nd}/${s.blocks.length} exercises${sk ? ` · ${sk} skipped` : ''}${s.rpe ? ` · effort ${s.rpe}/10` : ''}${s.minutes ? ` · ${s.minutes} min` : ''}</p>
+          <details><summary>Details</summary>${bodyMap(loadOf(s.blocks))}<ul class="detail">${s.blocks.map((b) => `<li><span>${feelDot(b.feel)}${esc(ex(b.ex).name)}</span><small>${b.skipped ? `skipped · ${esc(b.reason)}` : esc(setsTxt(b) || 'not done')}${b.feel ? ` · ${esc(feelLabel(b.feel).toLowerCase())}` : ''}</small></li>`).join('')}</ul>
           ${s.notes ? `<p class="small">“${esc(s.notes)}”</p>` : ''}</details></section>`;
       } else {
         const c = it.c;
@@ -499,13 +575,15 @@
         perWeek: Array.from({ length: cw }, (_, i) => ({ week: i + 1, gym: sessionsInWeek(i + 1).map((s) => s.session).join('') || '-', climbs: climbs.filter((c) => rawWeek(c.date) === i + 1).length })),
         skippedExercises: skips,
         bestTests: Object.fromEntries(P.tests.map((t) => [t.id, best(t.id)])),
+        exerciseFeedback: exerciseFeedback(),
       },
       sessions: sessions.map((s) => ({
-        date: s.date, week: s.week, phase: s.phase, session: s.session, minutes: s.minutes || null, rpe: s.rpe ? Number(s.rpe) : null, notes: s.notes || undefined,
+        date: s.date, week: s.week, phase: s.phase, session: s.session, minutes: s.minutes || null, rpe: s.rpe ? Number(s.rpe) : null, review: s.review || undefined, notes: s.notes || undefined,
         exercises: s.blocks.map((b) => ({
           ex: b.ex, target: b.target,
           status: b.skipped ? 'skipped' : b.sets.every((x) => x.done) ? 'done' : b.sets.some((x) => x.done) ? 'partial' : 'not done',
           reason: b.skipped ? b.reason : undefined,
+          feel: b.feel || undefined,
           sets: b.skipped ? undefined : b.sets.filter((x) => x.done).map((x) => (x.kg ? `${x.v || '?'}x${x.kg}kg` : x.v || 'done')),
           note: b.comment || undefined,
         })),
@@ -566,7 +644,7 @@
     resume: enterSession,
     previewSession: (el) => {
       const wk = clampWeek(rawWeek(sel)), s = phaseFor(wk).sessions.find((x) => x.id === el.dataset.s);
-      openSheet(`<small class="eyebrow">About ${s.minutes} min</small><h2>${esc(s.name)}</h2>${sessionPreview(s)}
+      openSheet(`<small class="eyebrow">About ${s.minutes} min</small><h2>${esc(s.name)}</h2>${bodyMap(loadOf(s.blocks))}${sessionPreview(s)}
         <button class="btn primary block lg" data-sheet="0">Start · ${esc(sel === today() ? 'today' : fmt(sel))}</button>
         <button class="btn ghost block" data-act="closeSheet">Close</button>`, [() => startSession(s.id, sel)]);
     },
@@ -595,6 +673,8 @@
     },
     unskip: (el) => { const i = +el.dataset.i, b = draft.blocks[i]; b.skipped = false; b.reason = ''; persist(); rerenderBlock(i); },
     how: (el) => howSheet(el.dataset.ex),
+    feel: (el) => { const i = +el.dataset.b, b = draft.blocks[i]; b.feel = b.feel === el.dataset.v ? '' : el.dataset.v; persist(); rerenderBlock(i); },
+    review: (el) => { draft.review = draft.review === el.dataset.v ? '' : el.dataset.v; persist(); el.parentElement.querySelectorAll('button').forEach((x) => { x.className = x.dataset.v === draft.review ? 'on ' + x.dataset.v : ''; }); },
     closeSheet: () => closeSheet(),
     seg: (el) => el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el)),
     discard: () => confirmSheet('Discard this workout?', 'Nothing from it will be saved.', 'Discard', () => { draft = null; save('draft', null); stopTimer(); inSession = false; render(); }, true),

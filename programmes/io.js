@@ -1,6 +1,8 @@
 /*
  * Io's programme: tone up to support bouldering, first pull-up.
- * 12 weeks, 3 phases, 1–2 gym sessions a week alongside 1–2 climbing sessions.
+ * Gym novice, but climbs V3–V4 1–2x/week, so pulling and grip are already decent.
+ * 12 weeks: short 2-week calibration, then build, then pull-up focus.
+ * 1–2 gym sessions a week alongside climbing.
  *
  * To add another person: copy this file, change the id/name/content,
  * add a <script> tag for it in index.html. Shared exercises live in
@@ -9,145 +11,147 @@
 (window.PROGRAMMES = window.PROGRAMMES || {}).io = {
   id: 'io',
   name: 'Io',
-  version: 1,
-  title: 'Climb stronger: first pull-up',
+  version: 2,
+  title: 'Climb stronger: pull-ups',
   weeks: 12,
   sessionsPerWeek: { min: 1, target: 2 },
 
   about: [
-    'Two gym sessions a week is ideal, one is fine. If you only make it once, do Session A — it has the pull-up work.',
-    'Don’t do Session A the day before a climbing session: tired fingers and lats make climbing worse. The day after climbing, or two days before, is best.',
-    'Every exercise has a “How to do it” section. Pick a weight where the last 2 reps of each set feel hard but your form stays clean. If form breaks, drop the weight.',
-    'When you hit the top of the rep range on every set with good form, go up a little next time (next dumbbell, next pin, or a thinner band).',
-    'A bit of muscle soreness 1–2 days later is normal. Sharp pain, or pain in a joint (elbow, shoulder, finger), is not: skip that exercise and note it.',
+    'Two gym sessions a week is ideal, one is fine. If you only make it once, do Session A: it has the pull-up work.',
+    'You already pull hard on the wall, so the gym keeps pulling to two exercises a session and spends the rest on legs, pushing, core and shoulder care. That balance is what keeps climbers’ shoulders and elbows healthy.',
+    'Never do Session A the day before climbing. Session B is light on pulling, so it’s OK the day before if that’s the only slot.',
+    'Climbed hard yesterday and your fingers or elbows feel tired? Do one set fewer on the pull-up exercises, or swap to Session B.',
+    'Starting weights in the notes are a guess for someone who climbs. If a set ends with more than 3 reps left in the tank, go up next set. If form breaks, go down.',
+    'When you hit the top of the rep range on every set with good form, go up next time (next dumbbell, next pin, or less assistance).',
+    'Muscle soreness for 1–2 days is normal. Sharp pain, or pain in a joint (elbow, shoulder, finger), is not: skip that exercise and note why.',
   ],
 
   goals: [
-    { id: 'pullup', text: 'First full pull-up (chin over the bar from a dead hang)', test: 'pullups', target: 1, byWeek: 12, primary: true },
-    { id: 'hang', text: 'Hold an active dead hang for 30 s', test: 'dead_hang', target: 30, byWeek: 4 },
-    { id: 'flexed', text: 'Hold chin above the bar for 10 s', test: 'flexed_hang', target: 10, byWeek: 8 },
-    { id: 'negative', text: 'Lower from the top of a pull-up in 5 s or more', test: 'negative', target: 5, byWeek: 8 },
-    { id: 'pushup', text: '8 push-ups from the floor', test: 'pushups_floor', target: 8, byWeek: 12 },
+    { id: 'pullup', text: 'First full pull-up (chin over the bar from a dead hang)', test: 'pullups', target: 1, byWeek: 8, primary: true },
+    { id: 'pullup3', text: '3 pull-ups in a row', test: 'pullups', target: 3, byWeek: 12 },
+    { id: 'negative', text: 'Lower from the top of a pull-up in 8 s or more', test: 'negative', target: 8, byWeek: 4 },
+    { id: 'flexed', text: 'Hold chin above the bar for 15 s', test: 'flexed_hang', target: 15, byWeek: 6 },
+    { id: 'pushup', text: '10 push-ups from the floor', test: 'pushups_floor', target: 10, byWeek: 12 },
     { id: 'consistency', text: 'Turn up: at least 1 gym session every week', adherence: true, target: 80 },
   ],
 
   // Benchmarks recorded at each check-in (start of Session A that week, after warm-up).
   tests: [
-    { id: 'dead_hang', name: 'Active dead hang', unit: 's', how: 'Hang from the pull-up bar, shoulders pulled down, as long as you can.' },
+    { id: 'pullups', name: 'Pull-ups', unit: 'reps', how: 'Full pull-ups from a still dead hang, chin over the bar. 0 is a perfectly fine answer.' },
+    { id: 'negative', name: 'Slowest negative', unit: 's', how: 'From chin over the bar, lower as slowly as you can. Time it to straight arms.' },
     { id: 'flexed_hang', name: 'Flexed-arm hang', unit: 's', how: 'Step up so your chin is above the bar, step off, hold as long as you can.' },
-    { id: 'negative', name: 'Slowest negative', unit: 's', how: 'From chin over bar, lower as slowly as you can. Time it to straight arms.' },
-    { id: 'pullups', name: 'Pull-ups', unit: 'reps', how: 'Full pull-ups from a still dead hang. 0 is a perfectly fine answer.' },
-    { id: 'pushups_floor', name: 'Push-ups from the floor', unit: 'reps', how: 'Chest to a fist-height off the floor, body straight. 0 is fine.' },
-    { id: 'pushups_incline', name: 'Push-ups on a bench', unit: 'reps', how: 'Hands on a standard bench. Max clean reps.' },
+    { id: 'dead_hang', name: 'Active dead hang', unit: 's', how: 'Shoulders pulled down, as long as you can.' },
+    { id: 'pushups_floor', name: 'Push-ups from the floor', unit: 'reps', how: 'Chest to a fist off the floor, body straight. Max clean reps.' },
     { id: 'plank', name: 'Front plank', unit: 's', how: 'On forearms, body straight, until your hips sag.' },
   ],
 
-  // Questions asked at each check-in, scored 1–5.
   feelQuestions: [
     { id: 'energy', text: 'Energy in sessions' },
     { id: 'climbing', text: 'How climbing feels compared with before' },
-    { id: 'confidence', text: 'Confidence in the gym' },
+    { id: 'joints', text: 'Fingers, elbows and shoulders feel fine' },
     { id: 'enjoyment', text: 'Enjoying the sessions' },
   ],
 
   checkins: [
-    { week: 1, title: 'Baseline', note: 'Do the tests at the start of your first Session A. No pressure, this is just where you start.' },
-    { week: 4, title: 'Check-in 1', note: 'Re-test, then export and send it over. Phase 2 adds pull-up negatives.' },
-    { week: 8, title: 'Check-in 2', note: 'Re-test, then export. Phase 3 goes for the pull-up.' },
-    { week: 12, title: 'Final test', note: 'Re-test and try for the pull-up. Export and we plan the next block.' },
+    { week: 1, title: 'Baseline', note: 'Tests at the start of your first Session A. If you can already do a pull-up, say so in the notes and we’ll raise the targets.' },
+    { week: 3, title: 'Check-in 1', note: 'Re-test, then share your log. Your working weights from weeks 1–2 set the Build phase.' },
+    { week: 8, title: 'Check-in 2', note: 'Pull-up test. Share your log; phase 3 is tuned to the result.' },
+    { week: 12, title: 'Final test', note: 'Re-test everything, share, and we plan the next block.' },
   ],
 
   warmup: {
     duration: 8,
     items: [
-      { ex: 'cardio', reps: '5 min', note: 'Rower, bike or cross-trainer. Easy pace, slightly out of breath by the end.' },
+      { ex: 'cardio', reps: '4 min', note: 'Rower, bike or cross-trainer. Easy pace.' },
       { ex: 'arm_circles', reps: '10 each way' },
       { ex: 'band_pull_apart', reps: '2 × 15' },
       { ex: 'bodyweight_squat', reps: '10' },
+      { ex: 'scap_pull', reps: '1 × 6', note: 'Wakes up the shoulders before pulling.' },
     ],
   },
 
   phases: [
     {
-      id: 'p1', name: 'Phase 1 · Foundations', weeks: [1, 4],
-      focus: 'Learn the movements, build the habit, get your shoulders and grip used to hanging. Weights should feel moderate.',
+      id: 'p1', name: 'Phase 1 · Calibrate', weeks: [1, 2],
+      focus: 'Two weeks to learn the gym lifts and find your working weights. Your pulling is already strong, so pull-up work starts straight away.',
       sessions: [
         {
-          id: 'A', name: 'Session A · Pull + full body', minutes: 45, priority: true,
+          id: 'A', name: 'Session A · Pull-ups + legs', minutes: 45, priority: true,
           blocks: [
-            { ex: 'dead_hang', sets: 3, reps: '15–20 s', rest: 60 },
-            { ex: 'scap_pull', sets: 3, reps: '6', rest: 60 },
-            { ex: 'lat_pulldown', sets: 3, reps: '10–12', rest: 90 },
-            { ex: 'goblet_squat', sets: 3, reps: '10', rest: 90 },
-            { ex: 'incline_pushup', sets: 3, reps: '8–10', rest: 60 },
-            { ex: 'dead_bug', sets: 3, reps: '6 / side', rest: 45 },
+            { ex: 'negative', sets: 3, reps: '3 (4–5 s down)', rest: 120 },
+            { ex: 'assisted_pullup', sets: 3, reps: '6', rest: 90, note: 'Pick the assistance so rep 6 is hard but clean. Note the kg or band colour.' },
+            { ex: 'goblet_squat', sets: 3, reps: '10', rest: 90, note: 'Try 10–12 kg.' },
+            { ex: 'pushup', sets: 3, reps: '8–10', rest: 60, note: 'Floor if you can get 8 clean, otherwise hands on a bench.' },
+            { ex: 'hollow_hold', sets: 3, reps: '20 s', rest: 45 },
           ],
         },
         {
-          id: 'B', name: 'Session B · Legs, back + core', minutes: 40,
+          id: 'B', name: 'Session B · Legs, push + shoulders', minutes: 40,
           blocks: [
-            { ex: 'inverted_row', sets: 3, reps: '8', rest: 90 },
-            { ex: 'db_rdl', sets: 3, reps: '10', rest: 90 },
-            { ex: 'reverse_lunge', sets: 3, reps: '8 / leg', rest: 60 },
-            { ex: 'db_press', sets: 3, reps: '10', rest: 60 },
-            { ex: 'side_plank', sets: 2, reps: '20 s / side', rest: 30 },
-            { ex: 'dead_hang', sets: 2, reps: 'max', rest: 60, note: 'Finisher: hang as long as you can with good shoulders.' },
+            { ex: 'db_rdl', sets: 3, reps: '10', rest: 90, note: 'Try 2 × 10 kg.' },
+            { ex: 'split_squat', sets: 3, reps: '8 / leg', rest: 60, note: 'Try 2 × 6 kg.' },
+            { ex: 'db_press', sets: 3, reps: '10', rest: 60, note: 'Try 2 × 5–6 kg.' },
+            { ex: 'inverted_row', sets: 3, reps: '10', rest: 60, note: 'Light pulling day: stop with 2–3 reps left.' },
+            { ex: 'band_external_rotation', sets: 2, reps: '15 / arm', rest: 30 },
+            { ex: 'dead_bug', sets: 3, reps: '8 / side', rest: 45 },
           ],
         },
       ],
     },
     {
-      id: 'p2', name: 'Phase 2 · Build', weeks: [5, 8],
-      focus: 'Start working the top and bottom of the pull-up: negatives, assisted pull-ups and holds. Go a bit heavier on the rest.',
+      id: 'p2', name: 'Phase 2 · Build', weeks: [3, 7],
+      focus: 'Heavier and harder. Pull-up attempts while fresh, slower negatives, less assistance. Legs and pushing go up in weight too.',
       sessions: [
         {
-          id: 'A', name: 'Session A · Pull-up work', minutes: 50, priority: true,
+          id: 'A', name: 'Session A · Pull-ups + legs', minutes: 50, priority: true,
           blocks: [
-            { ex: 'negative', sets: 3, reps: '3 (3–5 s down)', rest: 120 },
-            { ex: 'assisted_pullup', sets: 3, reps: '5–6', rest: 90 },
-            { ex: 'lat_pulldown', sets: 3, reps: '8–10', rest: 90 },
-            { ex: 'goblet_squat', sets: 3, reps: '8', rest: 90, note: 'Go heavier than Phase 1.' },
-            { ex: 'incline_pushup', sets: 3, reps: '8–10', rest: 60, note: 'Use a lower bench/box than Phase 1.' },
-            { ex: 'hollow_hold', sets: 3, reps: '15–20 s', rest: 45 },
-          ],
-        },
-        {
-          id: 'B', name: 'Session B · Legs, back + core', minutes: 45,
-          blocks: [
-            { ex: 'flexed_hang', sets: 3, reps: 'max (aim 10 s)', rest: 90 },
-            { ex: 'inverted_row', sets: 3, reps: '10', rest: 90, note: 'Lower the bar a notch from Phase 1.' },
-            { ex: 'db_rdl', sets: 3, reps: '8', rest: 90 },
-            { ex: 'reverse_lunge', sets: 3, reps: '10 / leg', rest: 60 },
-            { ex: 'db_press', sets: 3, reps: '8', rest: 60 },
-            { ex: 'knee_raise', sets: 3, reps: '8', rest: 60 },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'p3', name: 'Phase 3 · Pull-up push', weeks: [9, 12],
-      focus: 'Fewer reps, more effort on the pull. Slower negatives, less assistance, and a pull-up attempt every Session A.',
-      sessions: [
-        {
-          id: 'A', name: 'Session A · Pull-up attempts', minutes: 50, priority: true,
-          blocks: [
-            { ex: 'pullup_attempt', sets: 3, reps: '1', rest: 120, note: 'Fresh, right after the warm-up. If it doesn’t go yet, that’s normal: log 0 and move on.' },
+            { ex: 'pullup_attempt', sets: 3, reps: '1', rest: 120, note: 'Right after the warm-up. Log 0 if it doesn’t go yet, that’s still useful.' },
             { ex: 'negative', sets: 4, reps: '3 (5–8 s down)', rest: 120 },
-            { ex: 'assisted_pullup', sets: 3, reps: '4–6', rest: 90, note: 'Less assistance than Phase 2.' },
-            { ex: 'goblet_squat', sets: 3, reps: '8', rest: 90 },
-            { ex: 'incline_pushup', sets: 3, reps: '6–10', rest: 60, note: 'Try some from the floor.' },
-            { ex: 'hollow_hold', sets: 3, reps: '20–30 s', rest: 45 },
+            { ex: 'assisted_pullup', sets: 3, reps: '4–6', rest: 90, note: 'Less assistance than Phase 1.' },
+            { ex: 'goblet_squat', sets: 4, reps: '8', rest: 90, note: 'Heavier than Phase 1.' },
+            { ex: 'pushup', sets: 3, reps: '6–10', rest: 60 },
+            { ex: 'hollow_hold', sets: 3, reps: '25–30 s', rest: 45 },
           ],
         },
         {
-          id: 'B', name: 'Session B · Strength + core', minutes: 45,
+          id: 'B', name: 'Session B · Legs, push + shoulders', minutes: 45,
           blocks: [
-            { ex: 'flexed_hang', sets: 3, reps: 'max', rest: 90 },
-            { ex: 'db_row', sets: 3, reps: '8 / side', rest: 60 },
-            { ex: 'db_rdl', sets: 3, reps: '8', rest: 90 },
-            { ex: 'reverse_lunge', sets: 3, reps: '10 / leg', rest: 60 },
+            { ex: 'db_rdl', sets: 4, reps: '8', rest: 90 },
+            { ex: 'split_squat', sets: 3, reps: '10 / leg', rest: 60 },
             { ex: 'db_press', sets: 3, reps: '8', rest: 60 },
+            { ex: 'db_row', sets: 3, reps: '8 / side', rest: 60, note: 'Moderate: this is a lighter pulling day.' },
+            { ex: 'face_pull', sets: 2, reps: '15', rest: 45 },
             { ex: 'knee_raise', sets: 3, reps: '10', rest: 60 },
+            { ex: 'wrist_extension', sets: 2, reps: '15', rest: 30 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'p3', name: 'Phase 3 · Pull-up+', weeks: [8, 12],
+      focus: 'Get the first pull-up, then turn it into several. Heavier legs and pushing, same shoulder care.',
+      sessions: [
+        {
+          id: 'A', name: 'Session A · Pull-ups + legs', minutes: 50, priority: true,
+          blocks: [
+            { ex: 'pullup_attempt', sets: 5, reps: '1–2', rest: 150, note: 'Have a pull-up? Singles or doubles, full rest, perfect form. Not yet? Attempt, then lower slowly from wherever you get to.' },
+            { ex: 'negative', sets: 3, reps: '3 (8 s down)', rest: 120, note: 'Once you can do 3 pull-ups in a row, swap these for an extra set of pull-ups.' },
+            { ex: 'flexed_hang', sets: 3, reps: 'max', rest: 90 },
+            { ex: 'goblet_squat', sets: 4, reps: '6–8', rest: 90, note: 'Go heavy. If the heaviest dumbbell is too easy, hold it longer at the bottom.' },
+            { ex: 'pushup', sets: 3, reps: '8–12', rest: 60 },
+            { ex: 'hollow_hold', sets: 3, reps: '30 s', rest: 45 },
+          ],
+        },
+        {
+          id: 'B', name: 'Session B · Legs, push + shoulders', minutes: 45,
+          blocks: [
+            { ex: 'db_rdl', sets: 4, reps: '6–8', rest: 90 },
+            { ex: 'split_squat', sets: 3, reps: '8 / leg', rest: 60, note: 'Heavier, or back foot on a bench.' },
+            { ex: 'db_press', sets: 3, reps: '6–8', rest: 60 },
+            { ex: 'db_row', sets: 3, reps: '8 / side', rest: 60 },
+            { ex: 'face_pull', sets: 2, reps: '15', rest: 45 },
+            { ex: 'knee_raise', sets: 3, reps: '12', rest: 60 },
+            { ex: 'band_external_rotation', sets: 2, reps: '15 / arm', rest: 30 },
           ],
         },
       ],

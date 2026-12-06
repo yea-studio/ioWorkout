@@ -132,7 +132,7 @@ window.EXERCISES = {
       'Sit down between your heels, chest up, until elbows are near your knees.',
       'Push the floor away to stand up. Knees follow your toes, don’t let them cave in.',
     ],
-    weightTip: 'Start with 6–8 kg.',
+    weightTip: 'Start with 8–12 kg.',
     why: 'Legs and glutes: power for high steps and rock-overs.',
   },
   incline_pushup: {
@@ -179,7 +179,7 @@ window.EXERCISES = {
       'Keep your back flat. Stop when you feel a stretch in the back of your legs (around mid-shin).',
       'Squeeze glutes and drive hips forward to stand tall.',
     ],
-    weightTip: 'Start with 2 × 8 kg.',
+    weightTip: 'Start with 2 × 8–12 kg.',
     why: 'Glutes and hamstrings: heel hooks, and a strong back.',
   },
   reverse_lunge: {
@@ -240,4 +240,95 @@ window.EXERCISES = {
     harder: 'Straighter legs.',
     why: 'Core and grip together, very close to what climbing asks for.',
   },
+  pushup: {
+    img: 'Pushups',
+    name: 'Push-up', type: 'reps',
+    cues: [
+      'Hands a bit wider than shoulders, body in a straight line from head to heels.',
+      'Squeeze glutes and tummy so your hips don’t sag.',
+      'Lower until your chest is a fist off the floor, elbows at about 45° (not flared).',
+      'Push back up. If you can’t do the reps with good form, put your hands on a bench.',
+    ],
+    easier: 'Hands on a bench or box.',
+    harder: 'Slow 3-second lowering, or feet on a bench.',
+    why: 'Balances all the pulling from climbing and keeps shoulders healthy.',
+  },
+  split_squat: {
+    img: 'Split_Squat_with_Dumbbells',
+    name: 'Dumbbell split squat', type: 'reps', weighted: true,
+    cues: [
+      'Long stride stance: one foot forward, back heel up. Dumbbell in each hand.',
+      'Drop straight down until the back knee almost touches the floor.',
+      'Front knee stays over the front foot. Push through the front heel to come up.',
+      'All reps on one leg, then switch.',
+    ],
+    weightTip: 'Start with 2 × 6–8 kg.',
+    harder: 'Back foot up on a bench (Bulgarian split squat).',
+    why: 'Single-leg strength for high steps and rock-overs.',
+  },
+  band_external_rotation: {
+    img: 'External_Rotation_with_Band',
+    name: 'Band external rotation', type: 'reps',
+    cues: [
+      'Light band tied at elbow height. Stand side-on, elbow tucked at your side, bent 90°.',
+      'Rotate your forearm outwards, away from your belly, keeping the elbow pinned.',
+      'Slow on the way back. Do all reps, then the other arm.',
+      'Very light. This is maintenance, not a strength test.',
+    ],
+    why: 'Rotator cuff care: the classic climber’s shoulder protector.',
+  },
+  face_pull: {
+    img: 'Face_Pull',
+    name: 'Face pull', type: 'reps', weighted: true,
+    cues: [
+      'Rope on a cable at head height. Grab it with thumbs pointing back at you.',
+      'Pull the rope towards your forehead, splitting the ends apart, elbows high.',
+      'Squeeze your shoulder blades, pause, return slowly.',
+    ],
+    weightTip: 'Light: 5–10 kg on most machines.',
+    why: 'Upper back and rear shoulders: posture and shoulder health for climbers.',
+  },
+  wrist_extension: {
+    img: 'Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench',
+    name: 'Reverse wrist curl', type: 'reps', weighted: true,
+    cues: [
+      'Kneel by a bench, forearm on the bench, hand hanging off the edge, palm DOWN.',
+      'Light dumbbell. Lift the back of your hand up towards you, then lower slowly (3 s).',
+      'Only the wrist moves.',
+    ],
+    weightTip: '2–4 kg. It should feel easy.',
+    why: 'Trains the forearm muscles climbing ignores: helps prevent elbow pain.',
+  },
+};
+
+/*
+ * Which areas each exercise works, for the body map.
+ * 2 = main muscles, 1 = helping muscles.
+ * Areas: shoulders chest biceps triceps forearms abs obliques quads
+ *        lats upperback lowerback glutes hamstrings calves
+ */
+window.MUSCLES = {
+  dead_hang: { forearms: 2, lats: 1, shoulders: 1 },
+  scap_pull: { lats: 2, upperback: 2, forearms: 1 },
+  lat_pulldown: { lats: 2, biceps: 1, upperback: 1 },
+  inverted_row: { upperback: 2, lats: 1, biceps: 1, abs: 1 },
+  negative: { lats: 2, biceps: 2, upperback: 1, forearms: 1 },
+  assisted_pullup: { lats: 2, biceps: 1, upperback: 1 },
+  flexed_hang: { biceps: 2, lats: 1, forearms: 1 },
+  pullup_attempt: { lats: 2, biceps: 1, forearms: 1, upperback: 1 },
+  goblet_squat: { quads: 2, glutes: 2, abs: 1 },
+  incline_pushup: { chest: 2, triceps: 1, shoulders: 1, abs: 1 },
+  pushup: { chest: 2, triceps: 1, shoulders: 1, abs: 1 },
+  dead_bug: { abs: 2, obliques: 1 },
+  hollow_hold: { abs: 2, obliques: 1 },
+  db_rdl: { hamstrings: 2, glutes: 2, lowerback: 1 },
+  reverse_lunge: { quads: 2, glutes: 2, hamstrings: 1 },
+  split_squat: { quads: 2, glutes: 2, hamstrings: 1 },
+  db_press: { shoulders: 2, triceps: 1 },
+  db_row: { lats: 2, upperback: 1, biceps: 1 },
+  side_plank: { obliques: 2, abs: 1 },
+  knee_raise: { abs: 2, forearms: 1 },
+  band_external_rotation: { shoulders: 1 },
+  face_pull: { upperback: 2, shoulders: 1 },
+  wrist_extension: { forearms: 2 },
 };
