@@ -1,0 +1,243 @@
+/*
+ * Shared exercise library. Any programme can reference these by id.
+ * type: 'reps' or 'time' (seconds). weighted: show a kg box when logging.
+ * img: folder name in the public-domain free-exercise-db
+ *      (github.com/yuhonas/free-exercise-db). frames: which pictures to show (default [0, 1]).
+ * video: optional YouTube video id. If set, it plays inside the app; otherwise
+ *        the "Watch video" button opens a YouTube search.
+ */
+window.EXERCISE_IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+window.EXERCISES = {
+  cardio: {
+    img: 'Rowing_Stationary',
+    name: 'Easy cardio', type: 'time',
+    cues: ['Rower, bike or cross-trainer.', 'Easy pace: you could still talk.', 'Goal is warm, not tired.'],
+  },
+  arm_circles: {
+    img: 'Arm_Circles',
+    name: 'Arm circles', type: 'reps',
+    cues: ['Arms straight out to the sides.', 'Small circles getting bigger, forwards then backwards.'],
+  },
+  band_pull_apart: {
+    img: 'Band_Pull_Apart',
+    name: 'Band pull-apart', type: 'reps',
+    cues: ['Hold a light resistance band at shoulder height, arms straight, hands shoulder-width.', 'Pull the band apart until it touches your chest, squeezing shoulder blades together.', 'Control it back. No band? Do 15 “W” squeezes: elbows bent, pull them back and down.'],
+  },
+  bodyweight_squat: {
+    img: 'Bodyweight_Squat',
+    name: 'Bodyweight squat', type: 'reps',
+    cues: ['Feet shoulder-width, toes slightly out.', 'Sit back and down, knees follow toes.', 'Stand up tall and squeeze glutes.'],
+  },
+  dead_hang: {
+    img: 'Pullups', frames: [0],
+    name: 'Active dead hang', type: 'time',
+    cues: [
+      'Grab the pull-up bar overhand (palms away), hands just wider than shoulders.',
+      'Arms straight, but pull your shoulders DOWN away from your ears, like putting them in your back pockets.',
+      'Squeeze your glutes and keep legs together so you don’t swing.',
+      'Breathe. Stop when your shoulders start creeping up or your grip is about to go.',
+    ],
+    easier: 'Keep your toes on a box to take some weight.',
+    harder: 'Hang longer, or try a few seconds one arm at a time with the other hand on your wrist.',
+    why: 'Grip and shoulder strength: the base of every pull-up and every climb.',
+  },
+  scap_pull: {
+    img: 'Scapular_Pull-Up',
+    name: 'Scapular pull-up', type: 'reps',
+    cues: [
+      'Start in a dead hang with arms straight and relaxed shoulders.',
+      'Without bending your elbows, pull your shoulder blades down and back. Your body rises a few cm.',
+      'Pause 1 second at the top, then lower slowly back to a full hang.',
+      'Small movement. If your elbows bend, you’re doing a pull-up.',
+    ],
+    easier: 'Toes on a box.',
+    why: 'Teaches the very first part of a pull-up, which is where most beginners get stuck.',
+  },
+  lat_pulldown: {
+    img: 'Wide-Grip_Lat_Pulldown',
+    name: 'Lat pulldown', type: 'reps', weighted: true,
+    cues: [
+      'Thighs locked under the pads. Grip the bar a bit wider than shoulders, palms away.',
+      'Lean back slightly, chest up.',
+      'Pull the bar to your upper chest by driving your elbows down towards your hips.',
+      'Let it rise slowly (2 seconds) until your arms are straight.',
+    ],
+    weightTip: 'Start light (around 15–20 kg) and find a weight where the last 2 reps are hard.',
+    why: 'Same muscles as a pull-up, but you choose the weight.',
+  },
+  inverted_row: {
+    img: 'Inverted_Row',
+    name: 'Inverted row', type: 'reps',
+    cues: [
+      'Set a Smith machine bar (or TRX straps) about waist height.',
+      'Lie under it, grab it, heels on the floor, body in a straight line like a plank.',
+      'Pull your chest to the bar, squeezing shoulder blades together.',
+      'Lower slowly to straight arms. Keep the hips up the whole time.',
+    ],
+    easier: 'Raise the bar, or bend your knees with feet flat.',
+    harder: 'Lower the bar, or pause 2 s at the top.',
+    why: 'Pulling strength for the upper back, great for climbing posture.',
+  },
+  negative: {
+    img: 'Pullups', frames: [1, 0],
+    name: 'Pull-up negative', type: 'reps',
+    cues: [
+      'Stand on a box or bench under the bar so you can start with your chin above the bar.',
+      'Take your feet off and hold the top for a second.',
+      'Lower yourself as SLOWLY as you can, counting the seconds, all the way to straight arms.',
+      'Step back up onto the box for the next rep. Don’t jump and pull, save the energy for the lowering.',
+    ],
+    easier: 'Fewer reps, or start from halfway down.',
+    harder: 'Take longer to lower (aim for 8 s).',
+    why: 'The best single exercise for a first pull-up: you are stronger lowering than pulling, so you train the whole range.',
+  },
+  assisted_pullup: {
+    img: 'Band_Assisted_Pull-Up',
+    name: 'Assisted pull-up', type: 'reps', weighted: true,
+    cues: [
+      'Use the assisted pull-up machine if the gym has one (kneel on the pad). Otherwise, loop a resistance band over the bar and put one knee or foot in it.',
+      'Start from straight arms, pull shoulders down first, then pull until your chin is over the bar.',
+      'Lower with control.',
+    ],
+    weightTip: 'Machine: log the assistance in kg. Over the weeks, the number should go DOWN. Band: note the band colour.',
+    why: 'Practise the full pull-up movement with help that you gradually take away.',
+  },
+  flexed_hang: {
+    img: 'Chin-Up', frames: [1],
+    name: 'Flexed-arm hang', type: 'time',
+    cues: [
+      'Step up on a box so your chin is above the bar, palms facing you or away.',
+      'Step off and hold: chin above the bar, elbows tucked, shoulders down.',
+      'When you start to sink, lower slowly to the bottom (a bonus negative).',
+    ],
+    easier: 'Hold with chin at bar height instead of above.',
+    why: 'Strength at the top of the pull-up, the hardest part to finish.',
+  },
+  pullup_attempt: {
+    img: 'Pullups',
+    name: 'Pull-up attempt', type: 'reps',
+    cues: [
+      'Start from a still dead hang, no swinging or kicking.',
+      'Pull shoulders down first, then drive elbows down to your ribs.',
+      'Chin over the bar counts. Log 0 if it doesn’t go yet, that is still useful data.',
+    ],
+    why: 'You get better at what you practise. A fresh attempt each week shows real progress.',
+  },
+  goblet_squat: {
+    img: 'Goblet_Squat',
+    name: 'Goblet squat', type: 'reps', weighted: true,
+    cues: [
+      'Hold one dumbbell vertically against your chest, both hands under the top end.',
+      'Feet shoulder-width, toes slightly out.',
+      'Sit down between your heels, chest up, until elbows are near your knees.',
+      'Push the floor away to stand up. Knees follow your toes, don’t let them cave in.',
+    ],
+    weightTip: 'Start with 6–8 kg.',
+    why: 'Legs and glutes: power for high steps and rock-overs.',
+  },
+  incline_pushup: {
+    img: 'Incline_Push-Up',
+    name: 'Incline push-up', type: 'reps',
+    cues: [
+      'Hands on a bench or box, a bit wider than shoulders.',
+      'Body in a straight line from head to heels, squeeze glutes and tummy.',
+      'Lower your chest to the edge, elbows at about 45° (not flared out wide).',
+      'Push back up. The lower the bench, the harder it is.',
+    ],
+    easier: 'Use a higher surface (e.g. a Smith machine bar at hip height).',
+    harder: 'Lower surface, then the floor.',
+    why: 'Balances all the pulling from climbing and keeps shoulders healthy.',
+  },
+  dead_bug: {
+    img: 'Dead_Bug',
+    name: 'Dead bug', type: 'reps',
+    cues: [
+      'Lie on your back, arms pointing at the ceiling, knees bent at 90° above your hips.',
+      'Press your lower back into the floor and keep it there.',
+      'Slowly stretch out the opposite arm and leg, then bring them back. Switch sides.',
+      'Breathe out as you extend. If your back arches, make the movement smaller.',
+    ],
+    why: 'Core control that keeps your feet on the wall on steep climbs.',
+  },
+  hollow_hold: {
+    name: 'Hollow body hold', type: 'time',
+    cues: [
+      'Lie on your back, press your lower back into the floor.',
+      'Lift shoulders and legs off the floor, arms by your ears or by your sides.',
+      'Make a banana shape and hold. Lower back stays glued down.',
+    ],
+    easier: 'Bend your knees, or keep arms by your sides.',
+    harder: 'Arms overhead, legs lower.',
+    why: 'The body position for a strict pull-up and for keeping tension on overhangs.',
+  },
+  db_rdl: {
+    img: 'Stiff-Legged_Dumbbell_Deadlift',
+    name: 'Dumbbell Romanian deadlift', type: 'reps', weighted: true,
+    cues: [
+      'Stand with a dumbbell in each hand in front of your thighs, knees slightly bent.',
+      'Push your hips back as if closing a car door with your bum. Dumbbells slide down your legs.',
+      'Keep your back flat. Stop when you feel a stretch in the back of your legs (around mid-shin).',
+      'Squeeze glutes and drive hips forward to stand tall.',
+    ],
+    weightTip: 'Start with 2 × 8 kg.',
+    why: 'Glutes and hamstrings: heel hooks, and a strong back.',
+  },
+  reverse_lunge: {
+    img: 'Dumbbell_Rear_Lunge',
+    name: 'Reverse lunge', type: 'reps', weighted: true,
+    cues: [
+      'Stand tall, a dumbbell in each hand (or none to start).',
+      'Step one foot back and lower until the back knee nearly touches the floor.',
+      'Front knee stays over the front foot. Push through the front heel to stand back up.',
+      'Do all reps on one leg, then switch.',
+    ],
+    weightTip: 'Bodyweight first session, then 2 × 4–6 kg.',
+    why: 'Single-leg strength and balance for high steps.',
+  },
+  db_press: {
+    img: 'Dumbbell_Shoulder_Press',
+    name: 'Seated dumbbell shoulder press', type: 'reps', weighted: true,
+    cues: [
+      'Sit on a bench with an upright back, dumbbells at shoulder height, palms forward.',
+      'Press up until arms are straight above your shoulders.',
+      'Lower slowly back to shoulder height. Keep your ribs down, don’t arch your back.',
+    ],
+    weightTip: 'Start with 2 × 4–5 kg.',
+    why: 'Pushing strength for mantles and to balance the pulling.',
+  },
+  db_row: {
+    img: 'One-Arm_Dumbbell_Row',
+    name: 'One-arm dumbbell row', type: 'reps', weighted: true,
+    cues: [
+      'One knee and the same-side hand on a bench, back flat like a table.',
+      'Dumbbell in the other hand, arm straight down.',
+      'Pull the dumbbell to your hip, elbow close to your body. Squeeze at the top.',
+      'Lower slowly. All reps on one side, then switch.',
+    ],
+    weightTip: 'Start with 8–10 kg.',
+    why: 'Back strength, one side at a time.',
+  },
+  side_plank: {
+    img: 'Side_Bridge',
+    name: 'Side plank', type: 'time',
+    cues: [
+      'Lie on your side, elbow under shoulder, feet stacked.',
+      'Lift your hips so your body is a straight line.',
+      'Hold, then switch sides.',
+    ],
+    easier: 'Bottom knee on the floor.',
+    why: 'Side core: keeps your hips close to the wall.',
+  },
+  knee_raise: {
+    img: 'Hanging_Leg_Raise', imgNote: 'Picture shows the straight-leg version; bend your knees.',
+    name: 'Hanging knee raise', type: 'reps',
+    cues: [
+      'Hang from the pull-up bar with active shoulders (pulled down).',
+      'Bring your knees up towards your chest, curling your hips up a little.',
+      'Lower slowly, no swinging.',
+    ],
+    easier: 'Lying knee tucks on the floor, or the captain’s chair (forearms on pads).',
+    harder: 'Straighter legs.',
+    why: 'Core and grip together, very close to what climbing asks for.',
+  },
+};
