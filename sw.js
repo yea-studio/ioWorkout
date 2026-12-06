@@ -1,6 +1,6 @@
 // Offline support: the app works in a gym with no signal once it has been opened once.
 // Bump VERSION whenever any app file changes so phones pick up the new version.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'js/app.js',
   'programmes/exercises.js', 'programmes/io.js', 'manifest.webmanifest', 'icons/icon-180.png',
